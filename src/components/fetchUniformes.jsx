@@ -148,23 +148,32 @@ export async function detalheUniforme(id_uniforme) {
 
   const uniforme = data[0];
 
+  const sizeOrder = ['P', 'M', 'G', 'GG', 'XG'];
+
   const tamanhos = uniforme.Estoque_uniforme
-    .map(estoque => estoque.Tamanho);
+    .map(estoque => estoque.Tamanho)
+    .sort((a, b) => {
+      const indexA = sizeOrder.indexOf(a);
+      const indexB = sizeOrder.indexOf(b);
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+      return indexA - indexB;
+    });
 
   const tamanhosDisponiveis = uniforme.Estoque_uniforme
     .filter(estoque => estoque.Qtd_estoque > 0)
     .map(estoque => estoque.Tamanho);
 
   const qtdDisponivel = uniforme.Estoque_uniforme
-        .filter(estoque => estoque.Qtd_estoque > 0)
-        .map(estoque => ({
-          tamanho: estoque.Tamanho,
-          quantidade: estoque.Qtd_estoque
-        }));
+    .filter(estoque => estoque.Qtd_estoque > 0)
+    .map(estoque => ({
+      tamanho: estoque.Tamanho,
+      quantidade: estoque.Qtd_estoque
+    }));
 
   const totalEstoque = uniforme.Estoque_uniforme
-      ? uniforme.Estoque_uniforme.reduce((soma, e) => soma + e.Qtd_estoque, 0)
-      : 0;
+    ? uniforme.Estoque_uniforme.reduce((soma, e) => soma + e.Qtd_estoque, 0)
+    : 0;
 
   return {
     ...uniforme,
@@ -184,9 +193,9 @@ export async function qtdDisponivel(id_estoque) {
       `)
     .eq('id_estoque', id_estoque);
 
-    const qtdDisponivel = data[0]
+  const qtdDisponivel = data[0]
 
-    return qtdDisponivel;
+  return qtdDisponivel;
 }
 
 export async function buscarUniformesPorIds(ids) {
@@ -242,7 +251,6 @@ export async function buscarImagens(id_uniforme) {
   return data;
 }
 
-// NOVA FUNÇÃO PARA BUSCAR DETALHES DOS ITENS DO CARRINHO
 export async function buscarDetalhesDoCarrinho(carrinho) {
   if (!carrinho || carrinho.length === 0) {
     return [];
@@ -269,17 +277,13 @@ export async function buscarDetalhesDoCarrinho(carrinho) {
     return [];
   }
 
-  // 3. Mapeia os resultados para combinar com os itens do carrinho
   const carrinhoDetalhado = carrinho.map(itemCarrinho => {
-    // Encontra o produto correspondente nos dados buscados
     const produtoInfo = produtos.find(p => p.id_uniforme === itemCarrinho.id_uniforme);
     if (!produtoInfo) return null;
 
-    // Encontra o detalhe do estoque (para pegar o tamanho)
     const estoqueInfo = produtoInfo.Estoque_uniforme.find(e => e.id_estoque === itemCarrinho.id_estoque);
     if (!estoqueInfo) return null;
 
-    // Retorna um novo objeto com todas as informações necessárias
     return {
       ...itemCarrinho,
       Nome: produtoInfo.Nome,
@@ -287,7 +291,7 @@ export async function buscarDetalhesDoCarrinho(carrinho) {
       Preço: produtoInfo.Preço,
       Tamanho: estoqueInfo.Tamanho
     };
-  }).filter(Boolean); // Remove qualquer item nulo que não tenha sido encontrado
+  }).filter(Boolean);
 
   return carrinhoDetalhado;
 }

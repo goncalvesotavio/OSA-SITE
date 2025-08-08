@@ -13,7 +13,7 @@ export default function PaginaInicial() {
     };
 
     const irParaArmarios = () => {
-        alert('Página de Armários em construção!');
+        navigate('/armarios');
     };
 
     return (

@@ -29,6 +29,7 @@ function Routers() {
 
                     <Route path="/uniformes" element={<TelaInicialUniformes />} />
 
+
                     <Route path="/uniforme/:id_uniforme" element={<DetalhesProdutos />} />
                     <Route path="/carrinho" element={<VisualizarCarrinho />} />
                     <Route path="/informacoes" element={<InfosCliente />} />

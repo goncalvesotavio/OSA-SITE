@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import { novaVendaUniforme, detalhesVendaUniforme, estoque, editarEstoque } from './fetchCompras.jsx';
 import { buscarDetalhesDoCarrinho } from './fetchUniformes.jsx';
+import { CarrinhoContext } from '../context/CarrinhoContextUniformes';
 
 export async function finalizarCompraUniforme(pagamento, cliente, carrinho, produtos) {
   const itensNoCarrinho = carrinho.filter(item => item.quantidade > 0);
@@ -53,4 +54,7 @@ export async function finalizarCompraUniforme(pagamento, cliente, carrinho, prod
     }
     await editarEstoque(infosEstoque)
   }
+
+  const { limparCarrinho } = useContext(CarrinhoContext)
+  limparCarrinho()
 }
